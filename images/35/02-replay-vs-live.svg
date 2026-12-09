@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 480" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, Helvetica Neue, Arial, sans-serif">
+<defs><marker id="ab" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#2563eb"/></marker></defs>
+<rect width="1000" height="480" fill="#fff"/>
+<text x="30" y="52" font-size="24" font-weight="700" fill="#2563eb" text-anchor="start">01</text><text x="64" y="52" font-size="22" font-weight="700" fill="#1f2937" text-anchor="start">造料</text>
+<text x="64" y="76" font-size="15" font-weight="400" fill="#8b93a5" text-anchor="start">on-policy rollout</text>
+<rect x="30" y="92" width="300" height="290" rx="12" fill="#f4f7fd"/>
+<circle cx="66" cy="132" r="8" fill="#2563eb"/>
+<text x="88" y="138" font-size="17" font-weight="400" fill="#1f2937" text-anchor="start">目标模型自己跑</text>
+<line x1="66" y1="146" x2="66" y2="184" stroke="#2563eb" stroke-width="1.8" marker-end="url(#ab)"/>
+<circle cx="66" cy="200" r="8" fill="#2563eb"/>
+<text x="88" y="206" font-size="17" font-weight="400" fill="#1f2937" text-anchor="start">记录 transcript</text>
+<line x1="66" y1="214" x2="66" y2="252" stroke="#2563eb" stroke-width="1.8" marker-end="url(#ab)"/>
+<circle cx="66" cy="268" r="8" fill="#2563eb"/>
+<text x="88" y="274" font-size="17" font-weight="400" fill="#1f2937" text-anchor="start">Opus 5 打标签</text>
+<text x="50" y="350" font-size="16" font-weight="600" fill="#b45309" text-anchor="start">数据必须来自目标模型自己</text>
+<text x="350" y="52" font-size="24" font-weight="700" fill="#2563eb" text-anchor="start">02</text><text x="384" y="52" font-size="22" font-weight="700" fill="#1f2937" text-anchor="start">训练采集</text>
+<text x="384" y="76" font-size="15" font-weight="400" fill="#8b93a5" text-anchor="start">prefill replay</text>
+<rect x="350" y="92" width="300" height="290" rx="12" fill="#f4f7fd"/>
+<circle cx="386" cy="132" r="8" fill="#2563eb"/>
+<text x="408" y="138" font-size="17" font-weight="400" fill="#1f2937" text-anchor="start">重放 transcript</text>
+<line x1="386" y1="146" x2="386" y2="184" stroke="#2563eb" stroke-width="1.8" marker-end="url(#ab)"/>
+<circle cx="386" cy="200" r="8" fill="#2563eb"/>
+<text x="408" y="206" font-size="17" font-weight="400" fill="#1f2937" text-anchor="start">TP 同步点采残差流</text>
+<line x1="386" y1="214" x2="386" y2="252" stroke="#2563eb" stroke-width="1.8" marker-end="url(#ab)"/>
+<circle cx="386" cy="268" r="8" fill="#2563eb"/>
+<text x="408" y="274" font-size="17" font-weight="400" fill="#1f2937" text-anchor="start">批量压缩写盘</text>
+<text x="370" y="350" font-size="16" font-weight="600" fill="#b45309" text-anchor="start">只 prefill，不 decode</text>
+<text x="670" y="52" font-size="24" font-weight="700" fill="#2563eb" text-anchor="start">03</text><text x="704" y="52" font-size="22" font-weight="700" fill="#1f2937" text-anchor="start">生产监控</text>
+<text x="704" y="76" font-size="15" font-weight="400" fill="#8b93a5" text-anchor="start">实时打分</text>
+<rect x="670" y="92" width="300" height="290" rx="12" fill="#f4f7fd"/>
+<circle cx="706" cy="132" r="8" fill="#2563eb"/>
+<text x="728" y="138" font-size="17" font-weight="400" fill="#1f2937" text-anchor="start">prefill + decode</text>
+<line x1="706" y1="146" x2="706" y2="184" stroke="#2563eb" stroke-width="1.8" marker-end="url(#ab)"/>
+<circle cx="706" cy="200" r="8" fill="#2563eb"/>
+<text x="728" y="206" font-size="17" font-weight="400" fill="#1f2937" text-anchor="start">逐 token 打分</text>
+<line x1="706" y1="214" x2="706" y2="252" stroke="#2563eb" stroke-width="1.8" marker-end="url(#ab)"/>
+<circle cx="706" cy="268" r="8" fill="#2563eb"/>
+<text x="728" y="274" font-size="17" font-weight="400" fill="#1f2937" text-anchor="start">事件随响应流返回</text>
+<text x="690" y="350" font-size="16" font-weight="600" fill="#b45309" text-anchor="start">在线实时，逐条流量</text>
+<rect x="30" y="400" width="940" height="60" rx="12" fill="#f4f7fd"/><circle cx="62" cy="430" r="16" fill="#e8eefb"/><path d="M56,430 l5,5 l9,-10" stroke="#2563eb" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/><text x="92" y="437" font-size="19" font-weight="600" fill="#1f2937" text-anchor="start">② 离线重放采激活，③ 在线实时打分——两件事</text>
+</svg>
