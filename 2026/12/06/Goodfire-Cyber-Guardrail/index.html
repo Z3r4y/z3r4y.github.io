@@ -20,8 +20,8 @@
 <meta property="article:author" content="Z3r4y">
 <meta property="article:tag" content="LLM Security">
 <meta property="article:tag" content="Paper Reading">
-<meta property="article:tag" content="Agent Monitoring">
 <meta property="article:tag" content="Activation Monitoring">
+<meta property="article:tag" content="Agent Monitoring">
 <meta property="article:tag" content="Interpretability">
 <meta name="twitter:card" content="summary">
 <meta name="twitter:image" content="https://z3r4y.github.io/images/og-default.png">
@@ -52,7 +52,7 @@
     <!-- title -->
     <title>怎么给一个开源模型装 Cyber 护栏 | Z3r4y</title>
     <!-- structured data: site name / author entity for search engines -->
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://z3r4y.github.io/#website","url":"https://z3r4y.github.io/","name":"Z3r4y","alternateName":["Z3r4y｜Take it easy","Z3r4y | Take it easy"],"description":"Here is blog of Z3 👋 Have fun on Cyber Model Training & AI Security 😊","inLanguage":"zh-CN","author":{"@id":"https://z3r4y.github.io/#person"},"publisher":{"@id":"https://z3r4y.github.io/#person"}},{"@type":"Person","@id":"https://z3r4y.github.io/#person","name":"Z3r4y","alternateName":["Z3r4y｜Take it easy","Z3r4y | Take it easy"],"description":"Here is blog of Z3 👋 Have fun on Cyber Model Training & AI Security 😊","url":"https://z3r4y.github.io/about/","mainEntityOfPage":"https://z3r4y.github.io/","sameAs":["https://z3r4y.blog.csdn.net/","https://x.com/Z3r4y137535","https://github.com/Z3r4y"]},{"@type":"BlogPosting","@id":"https://z3r4y.github.io/2026/12/06/Goodfire-Cyber-Guardrail/#article","isPartOf":{"@id":"https://z3r4y.github.io/#website"},"mainEntityOfPage":"https://z3r4y.github.io/2026/12/06/Goodfire-Cyber-Guardrail/","url":"https://z3r4y.github.io/2026/12/06/Goodfire-Cyber-Guardrail/","headline":"怎么给一个开源模型装 Cyber 护栏","name":"怎么给一个开源模型装 Cyber 护栏","description":"链接： Goodfire Research 代码： goodfire-ai （sglang &#x2F; vllm fork、goodfire-inference、goodfire-monitor） 探针包： Goodfire&#x2F;kimi-k3.1-monitors （gated） 二级 Cyber 护栏不是新范式：Anthropic 的 Constitutional Classifiers++ 已经在生产里验证过——一级探针读主模型自己的 activations 扫全部流量，只把约 5.5% 的可疑流量升级给更贵的二级 Judge。 这套护栏长在闭源模型上：模型、探针、推理引擎都是厂","datePublished":"2026-12-06T04:00:00.000Z","dateModified":"2026-12-11T18:53:18.456Z","author":{"@id":"https://z3r4y.github.io/#person"},"publisher":{"@id":"https://z3r4y.github.io/#person"},"image":["https://z3r4y.github.io/images/35/01-three-tiers.svg","https://z3r4y.github.io/images/35/04-meanmax.svg","https://z3r4y.github.io/images/35/03-engine-hook.svg"],"articleSection":"Paper Reading","keywords":"LLM Security, Paper Reading, Agent Monitoring, Activation Monitoring, Interpretability","inLanguage":"zh-CN"}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://z3r4y.github.io/#website","url":"https://z3r4y.github.io/","name":"Z3r4y","alternateName":["Z3r4y｜Take it easy","Z3r4y | Take it easy"],"description":"Here is blog of Z3 👋 Have fun on Cyber Model Training & AI Security 😊","inLanguage":"zh-CN","author":{"@id":"https://z3r4y.github.io/#person"},"publisher":{"@id":"https://z3r4y.github.io/#person"}},{"@type":"Person","@id":"https://z3r4y.github.io/#person","name":"Z3r4y","alternateName":["Z3r4y｜Take it easy","Z3r4y | Take it easy"],"description":"Here is blog of Z3 👋 Have fun on Cyber Model Training & AI Security 😊","url":"https://z3r4y.github.io/about/","mainEntityOfPage":"https://z3r4y.github.io/","sameAs":["https://z3r4y.blog.csdn.net/","https://x.com/Z3r4y137535","https://github.com/Z3r4y"]},{"@type":"BlogPosting","@id":"https://z3r4y.github.io/2026/12/06/Goodfire-Cyber-Guardrail/#article","isPartOf":{"@id":"https://z3r4y.github.io/#website"},"mainEntityOfPage":"https://z3r4y.github.io/2026/12/06/Goodfire-Cyber-Guardrail/","url":"https://z3r4y.github.io/2026/12/06/Goodfire-Cyber-Guardrail/","headline":"怎么给一个开源模型装 Cyber 护栏","name":"怎么给一个开源模型装 Cyber 护栏","description":"链接： Goodfire Research 代码： goodfire-ai （sglang &#x2F; vllm fork、goodfire-inference、goodfire-monitor） 探针包： Goodfire&#x2F;kimi-k3.1-monitors （gated） 二级 Cyber 护栏不是新范式：Anthropic 的 Constitutional Classifiers++ 已经在生产里验证过——一级探针读主模型自己的 activations 扫全部流量，只把约 5.5% 的可疑流量升级给更贵的二级 Judge。 这套护栏长在闭源模型上：模型、探针、推理引擎都是厂","datePublished":"2026-12-06T04:00:00.000Z","dateModified":"2026-12-11T18:53:18.456Z","author":{"@id":"https://z3r4y.github.io/#person"},"publisher":{"@id":"https://z3r4y.github.io/#person"},"image":["https://z3r4y.github.io/images/35/01-three-tiers.svg","https://z3r4y.github.io/images/35/04-meanmax.svg","https://z3r4y.github.io/images/35/03-engine-hook.svg"],"articleSection":"Paper Reading","keywords":"LLM Security, Paper Reading, Activation Monitoring, Agent Monitoring, Interpretability","inLanguage":"zh-CN"}]}</script>
     <!-- async scripts -->
     <!-- Google Analytics -->
 
@@ -106,6 +106,8 @@
     <br/>
     <span id="actions">
       <ul>
+        
+        <li><a class="icon" aria-label="上一篇" href="/2026/12/20/CoT-Controllability-Boundary/"><i class="fa-solid fa-chevron-left" aria-hidden="true" onmouseover="$('#i-prev').toggle();" onmouseout="$('#i-prev').toggle();"></i></a></li>
         
         
         <li><a class="icon" aria-label="下一篇" href="/2026/11/28/%E7%9C%8B%E7%9C%8B%20XekRung%20%E7%9A%84Cyber%20CPT%20%E6%95%B0%E6%8D%AE%E7%AE%A1%E7%BA%BF/"><i class="fa-solid fa-chevron-right" aria-hidden="true" onmouseover="$('#i-next').toggle();" onmouseout="$('#i-next').toggle();"></i></a></li>

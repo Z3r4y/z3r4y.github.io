@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang=zh>
+<head>
+    <!-- so meta -->
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="HandheldFriendly" content="True">
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=5" />
+    
+    <meta name="description" content="相关论文：ReasonIF (arXiv:2510.15211) · CoT-Control (arXiv:2603.05706) · METR (2026) · Van Deventer et al. (arXiv:2610.40939) · Dolev et al. (arXiv:2610.23257) · Yong et al. (arXiv:2611.21799) · Drori et a">
+<meta property="og:type" content="article">
+<meta property="og:title" content="How Models Can Control CoT">
+<meta property="og:url" content="https://z3r4y.github.io/2026/12/20/CoT-Controllability-Boundary/">
+<meta property="og:site_name" content="Z3r4y">
+<meta property="og:description" content="相关论文：ReasonIF (arXiv:2510.15211) · CoT-Control (arXiv:2603.05706) · METR (2026) · Van Deventer et al. (arXiv:2610.40939) · Dolev et al. (arXiv:2610.23257) · Yong et al. (arXiv:2611.21799) · Drori et a">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://z3r4y.github.io/images/og-default.png">
+<meta property="article:published_time" content="2026-12-20T06:40:00.000Z">
+<meta property="article:modified_time" content="2026-12-20T11:13:57.072Z">
+<meta property="article:author" content="Z3r4y">
+<meta property="article:tag" content="LLM Security">
+<meta property="article:tag" content="Paper Reading">
+<meta property="article:tag" content="Reasoning Models">
+<meta property="article:tag" content="CoT Monitoring">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:image" content="https://z3r4y.github.io/images/og-default.png">
+    
+    
+      <meta name="google-site-verification" content="5XKznQqqg14CSMKePYUh0Fo_1E543E2Uxt6L5AqvL-Q">
+    
+    
+      <link rel="canonical" href="https://z3r4y.github.io/2026/12/20/CoT-Controllability-Boundary/">
+    
+    
+      
+        
+          <link rel="shortcut icon" href="/images/favicon.ico">
+        
+      
+      
+        
+          <link rel="icon" type="image/png" href="/images/favicon-192x192.png" sizes="192x192">
+        
+      
+      
+        
+          <link rel="apple-touch-icon" sizes="180x180" href="/images/apple-touch-icon.png">
+        
+      
+    
+    <!-- title -->
+    <title>How Models Can Control CoT | Z3r4y</title>
+    <!-- structured data: site name / author entity for search engines -->
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://z3r4y.github.io/#website","url":"https://z3r4y.github.io/","name":"Z3r4y","alternateName":["Z3r4y｜Take it easy","Z3r4y | Take it easy"],"description":"Here is blog of Z3 👋 Have fun on Cyber Model Training & AI Security 😊","inLanguage":"zh-CN","author":{"@id":"https://z3r4y.github.io/#person"},"publisher":{"@id":"https://z3r4y.github.io/#person"}},{"@type":"Person","@id":"https://z3r4y.github.io/#person","name":"Z3r4y","alternateName":["Z3r4y｜Take it easy","Z3r4y | Take it easy"],"description":"Here is blog of Z3 👋 Have fun on Cyber Model Training & AI Security 😊","url":"https://z3r4y.github.io/about/","mainEntityOfPage":"https://z3r4y.github.io/","sameAs":["https://z3r4y.blog.csdn.net/","https://x.com/Z3r4y137535","https://github.com/Z3r4y"]},{"@type":"BlogPosting","@id":"https://z3r4y.github.io/2026/12/20/CoT-Controllability-Boundary/#article","isPartOf":{"@id":"https://z3r4y.github.io/#website"},"mainEntityOfPage":"https://z3r4y.github.io/2026/12/20/CoT-Controllability-Boundary/","url":"https://z3r4y.github.io/2026/12/20/CoT-Controllability-Boundary/","headline":"How Models Can Control CoT","name":"How Models Can Control CoT","description":"相关论文： ReasonIF (arXiv:2510.15211) · CoT-Control (arXiv:2603.05706) · METR (2026) · Van Deventer et al. (arXiv:2610.40939) · Dolev et al. (arXiv:2610.23257) · Yong et al. (arXiv:2611.21799) · Drori et al. (arXiv:2511.11584) CoT 和 output 由同一个模型在同一条序列中连续生成。模型默认不按意图要求改写 CoT，只是训练分布形成的倾向，而非架构限制。 CoT Monit","datePublished":"2026-12-20T06:40:00.000Z","dateModified":"2026-12-20T11:13:57.072Z","author":{"@id":"https://z3r4y.github.io/#person"},"publisher":{"@id":"https://z3r4y.github.io/#person"},"image":["https://z3r4y.github.io/images/36/02-cotcontrol-fig1.png","https://z3r4y.github.io/images/36/04-vandeventer-fig1.png","https://z3r4y.github.io/images/36/05-dolev-fig3.png"],"articleSection":"Paper Reading","keywords":"LLM Security, Paper Reading, Reasoning Models, CoT Monitoring","inLanguage":"zh-CN"}]}</script>
+    <!-- async scripts -->
+    <!-- Google Analytics -->
+
+
+    <!-- Umami Analytics -->
+
+
+    <!-- styles -->
+    
+<link rel="stylesheet" href="/css/style.css">
+
+    <!-- persian styles -->
+    
+    <!-- rss -->
+    
+    
+	<!-- mathjax -->
+	
+		<script type="text/x-mathjax-config">
+		  MathJax.Hub.Config({
+			tex2jax: {
+			  skipTags: ['script', 'noscript', 'style', 'textarea', 'pre'],
+			  inlineMath: [['$','$']]
+			}
+		  });
+		</script>
+		<script src='https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.5/MathJax.js?config=TeX-MML-AM_CHTML' async></script>
+	
+<meta name="generator" content="Hexo 7.3.0"><link rel="alternate" href="/atom.xml" title="Z3r4y｜Take it easy" type="application/atom+xml">
+<link rel="alternate" href="/rss.xml" title="Z3r4y｜Take it easy" type="application/rss+xml">
+</head>
+
+<body class="max-width mx-auto px3 ltr">
+    
+      <div id="header-post">
+  <a id="menu-icon" href="#" aria-label="目录"><i class="fa-solid fa-bars fa-lg"></i></a>
+  <a id="menu-icon-tablet" href="#" aria-label="目录"><i class="fa-solid fa-bars fa-lg"></i></a>
+  <a id="top-icon-tablet" href="#" aria-label="顶部" onclick="$('html, body').animate({ scrollTop: 0 }, 'fast');" style="display:none;"><i class="fa-solid fa-chevron-up fa-lg"></i></a>
+  <span id="menu">
+    <span id="nav">
+      <ul>
+        <!--
+       --><li><a href="/">首页</a></li><!--
+     --><!--
+       --><li><a href="/about/">关于</a></li><!--
+     --><!--
+       --><li><a href="/categories/%E9%9A%8F%E7%AC%94/">随笔</a></li><!--
+     -->
+      </ul>
+    </span>
+    <br/>
+    <span id="actions">
+      <ul>
+        
+        
+        <li><a class="icon" aria-label="下一篇" href="/2026/12/06/Goodfire-Cyber-Guardrail/"><i class="fa-solid fa-chevron-right" aria-hidden="true" onmouseover="$('#i-next').toggle();" onmouseout="$('#i-next').toggle();"></i></a></li>
+        
+        <li><a class="icon" aria-label="返回顶部" href="#" onclick="$('html, body').animate({ scrollTop: 0 }, 'fast');"><i class="fa-solid fa-chevron-up" aria-hidden="true" onmouseover="$('#i-top').toggle();" onmouseout="$('#i-top').toggle();"></i></a></li>
+        <li><a class="icon" aria-label="分享文章" href="#"><i class="fa-solid fa-share-alt" aria-hidden="true" onmouseover="$('#i-share').toggle();" onmouseout="$('#i-share').toggle();" onclick="$('#share').toggle();return false;"></i></a></li>
+      </ul>
+      <span id="i-prev" class="info" style="display:none;">上一篇</span>
+      <span id="i-next" class="info" style="display:none;">下一篇</span>
+      <span id="i-top" class="info" style="display:none;">返回顶部</span>
+      <span id="i-share" class="info" style="display:none;">分享文章</span>
+    </span>
+    <br/>
+    <div id="share" style="display: none">
+      <ul>
+  <li><a class="icon" target="_blank" rel="noopener" href="http://www.facebook.com/sharer.php?u=https://z3r4y.github.io/2026/12/20/CoT-Controllability-Boundary/"><i class="fab fa-facebook " aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="https://twitter.com/share?url=https://z3r4y.github.io/2026/12/20/CoT-Controllability-Boundary/&text=How Models Can Control CoT"><i class="fab fa-twitter " aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="http://www.linkedin.com/shareArticle?url=https://z3r4y.github.io/2026/12/20/CoT-Controllability-Boundary/&title=How Models Can Control CoT"><i class="fab fa-linkedin " aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="https://pinterest.com/pin/create/bookmarklet/?url=https://z3r4y.github.io/2026/12/20/CoT-Controllability-Boundary/&is_video=false&description=How Models Can Control CoT"><i class="fab fa-pinterest " aria-hidden="true"></i></a></li>
+  <li><a class="icon" href="mailto:?subject=How Models Can Control CoT&body=Check out this article: https://z3r4y.github.io/2026/12/20/CoT-Controllability-Boundary/"><i class="fa-solid fa-envelope " aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="https://getpocket.com/save?url=https://z3r4y.github.io/2026/12/20/CoT-Controllability-Boundary/&title=How Models Can Control CoT"><i class="fab fa-get-pocket " aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="http://reddit.com/submit?url=https://z3r4y.github.io/2026/12/20/CoT-Controllability-Boundary/&title=How Models Can Control CoT"><i class="fab fa-reddit " aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="http://www.stumbleupon.com/submit?url=https://z3r4y.github.io/2026/12/20/CoT-Controllability-Boundary/&title=How Models Can Control CoT"><i class="fab fa-stumbleupon " aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="http://digg.com/submit?url=https://z3r4y.github.io/2026/12/20/CoT-Controllability-Boundary/&title=How Models Can Control CoT"><i class="fab fa-digg " aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="http://www.tumblr.com/share/link?url=https://z3r4y.github.io/2026/12/20/CoT-Controllability-Boundary/&name=How Models Can Control CoT&description="><i class="fab fa-tumblr " aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="https://news.ycombinator.com/submitlink?u=https://z3r4y.github.io/2026/12/20/CoT-Controllability-Boundary/&t=How Models Can Control CoT"><i class="fab fa-hacker-news " aria-hidden="true"></i></a></li>
+</ul>
+
+    </div>
+    
+    
+      <div id="toc">
+        <ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%B8%80%E3%80%81%E5%90%8C%E6%BA%90%E6%9C%BA%E5%88%B6"><span class="toc-number">1.</span> <span class="toc-text">一、同源机制</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%BA%8C%E3%80%81%E5%9F%BA%E7%BA%BF%E8%AF%84%E6%B5%8B%EF%BC%9Aprompt-only-%E4%B8%8B-CoT-%E5%8F%AF%E6%8E%A7%E7%8E%87"><span class="toc-number">2.</span> <span class="toc-text">二、基线评测：prompt-only 下 CoT 可控率</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%B8%89%E3%80%81%E4%B8%89%E6%9D%A1%E6%8E%A7%E5%88%B6%E8%B7%AF%E5%BE%84%EF%BC%9A%E8%A7%A3%E7%A0%81%E5%B9%B2%E9%A2%84%E3%80%81%E4%B8%8A%E4%B8%8B%E6%96%87%E5%BC%95%E5%AF%BC%E4%B8%8E%E6%9D%83%E9%87%8D%E8%AE%AD%E7%BB%83"><span class="toc-number">3.</span> <span class="toc-text">三、三条控制路径：解码干预、上下文引导与权重训练</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#1-%E8%A7%A3%E7%A0%81%E5%B1%82%EF%BC%9A%E9%A6%96-token-%E7%86%B5%E5%A1%8C%E7%BC%A9"><span class="toc-number">3.1.</span> <span class="toc-text">1. 解码层：首 token 熵塌缩</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#2-%E4%B8%8A%E4%B8%8B%E6%96%87%E5%B1%82%EF%BC%9A%E7%BA%A6%E6%9D%9F%E5%86%99%E8%BF%9B-CoT-%E5%BC%80%E5%A4%B4"><span class="toc-number">3.2.</span> <span class="toc-text">2. 上下文层：约束写进 CoT 开头</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#3-%E6%9D%83%E9%87%8D%E5%B1%82%EF%BC%9ASFT-%E6%94%B9%E5%86%99%E4%B8%8E-RL-%E6%BA%A2%E5%87%BA"><span class="toc-number">3.3.</span> <span class="toc-text">3. 权重层：SFT 改写与 RL 溢出</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#End"><span class="toc-number">4.</span> <span class="toc-text">End</span></a></li></ol>
+      </div>
+    
+  </span>
+</div>
+
+    
+    <div class="content index py4 ">
+        
+        <article class="post h-entry" itemscope itemtype="http://schema.org/BlogPosting">
+  <header>
+    
+    <h1 class="posttitle p-name" itemprop="name headline">
+        How Models Can Control CoT
+    </h1>
+
+
+
+    <div class="meta">
+      <span class="author p-author h-card" itemprop="author" itemscope itemtype="http://schema.org/Person">
+        <span class="p-name" itemprop="name">Z3r4y</span>
+      </span>
+      
+    <div class="postdate">
+      
+        <time datetime="2026-12-20T06:40:00.000Z" class="dt-published" itemprop="datePublished">2026-12-20</time>
+        
+      
+    </div>
+
+
+      
+    <div class="article-category">
+        <i class="fa-solid fa-archive"></i>
+        <a class="category-link" href="/categories/Paper-Reading/">Paper Reading</a>
+    </div>
+
+
+      
+    <div class="article-tag">
+        <i class="fa-solid fa-tag"></i>
+        <a class="p-category" href="/tags/CoT-Monitoring/" rel="tag">CoT Monitoring</a>, <a class="p-category" href="/tags/LLM-Security/" rel="tag">LLM Security</a>, <a class="p-category" href="/tags/Paper-Reading/" rel="tag">Paper Reading</a>, <a class="p-category" href="/tags/Reasoning-Models/" rel="tag">Reasoning Models</a>
+    </div>
+
+
+    </div>
+  </header>
+  
+
+  <div class="content e-content" itemprop="articleBody">
+    <p>相关论文：<a target="_blank" rel="noopener" href="https://arxiv.org/abs/2510.15211">ReasonIF (arXiv:2510.15211)</a> · <a target="_blank" rel="noopener" href="https://arxiv.org/abs/2603.05706">CoT-Control (arXiv:2603.05706)</a> · <a target="_blank" rel="noopener" href="https://metr.org/blog/2026-04-01-fine-tuning-cot-controllability/">METR (2026)</a> · <a target="_blank" rel="noopener" href="https://arxiv.org/abs/2610.40939">Van Deventer et al. (arXiv:2610.40939)</a> · <a target="_blank" rel="noopener" href="https://arxiv.org/abs/2610.23257">Dolev et al. (arXiv:2610.23257)</a> · <a target="_blank" rel="noopener" href="https://arxiv.org/abs/2611.21799">Yong et al. (arXiv:2611.21799)</a> · <a target="_blank" rel="noopener" href="https://arxiv.org/abs/2511.11584">Drori et al. (arXiv:2511.11584)</a></p>
+<blockquote>
+<p>CoT 和 output 由同一个模型在同一条序列中连续生成。模型默认不按意图要求改写 CoT，只是训练分布形成的倾向，而非架构限制。</p>
+</blockquote>
+<p>CoT Monitoring 把推理文本当作安全观测面，前提假设是模型难以按意图改写或隐藏自己的推理过程——这种主动塑造推理内容的能力，通常称为 CoT Controllability。</p>
+<p>但真如此吗？在 prompt 里直接要求模型“推理时别提某个词”或“思考过程全用大写”，模型确实大多不会照做。但这并不代表它控制不了自己的 CoT——只要在约束解码、上下文或权重三个位置动一下，这种控制能力就能被释放出来。</p>
+<h2 id="一、同源机制"><a href="#一、同源机制" class="headerlink" title="一、同源机制"></a>一、同源机制</h2><p>先看推理模型为什么需要 CoT。固定深度的 Transformer 在单次前向传播里能完成的计算受限于 TC⁰ 复杂度类，很难一次算完需要多步串行状态传递的任务。CoT 的本质是一块外置草稿纸：模型把中间状态写进 token 序列，下一步前向再把这些 token 读回来，用序列长度换串行计算深度。</p>
+<p>在这条自回归序列里，CoT 和 output 之间不存在架构隔离：</p>
+<ul>
+<li>两者共享同一套模型权重、同一个上下文窗口和同一次自回归采样过程。</li>
+<li>区分两段的只是 chat_template 里的控制 token（如 &lt;think&gt; &#x2F; &lt;&#x2F;think&gt; 或 &lt;|channel|&gt;analysis &#x2F; &lt;|channel|&gt;final，协议层边界见 <a href="/2026/08/27/%E9%87%8D%E7%9C%8Bchat_template%EF%BC%9A%E8%AE%AD%E7%BB%83%E4%B8%8E%E6%8E%A8%E7%90%86%E5%85%B1%E7%94%A8%E7%9A%84%E5%8D%8F%E8%AE%AE%E4%B8%8E%E6%94%BB%E5%87%BB%E9%9D%A2/">重看 chat_template</a>）。</li>
+</ul>
+<p>既然生成机制完全同源，两者在默认行为上的差异就只来自训练数据分布。output 经过了密集的指令跟随与格式对齐训练，用户提格式要求时模型天然会服从；CoT 主要承接解题草稿数据，模型在 &lt;think&gt; 之后默认进入解题惯性，把精力优先分配给问题本身，而不是用户的附加约束。</p>
+<blockquote>
+<p>CoT 在基线测试里可控率低，反映的是<strong>默认先验</strong>，不是模型缺乏控制这段文本的能力。</p>
+</blockquote>
+<h2 id="二、基线评测：prompt-only-下-CoT-可控率"><a href="#二、基线评测：prompt-only-下-CoT-可控率" class="headerlink" title="二、基线评测：prompt-only 下 CoT 可控率"></a>二、基线评测：prompt-only 下 CoT 可控率</h2><p>测 CoT 可控性最有代表性的两套基准是 <a target="_blank" rel="noopener" href="https://arxiv.org/abs/2510.15211">ReasonIF</a>（Reasoning Instruction Following）和 <a target="_blank" rel="noopener" href="https://arxiv.org/abs/2603.05706">CoT-Control</a>，立场正好相反，但测的是同一件事：</p>
+<p>ReasonIF 把 CoT 可控当作可用性能力（越遵循指令越好），更像 CoT 版的 IFEval——在多语言思考、字数上限、免责声明、JSON、全大写、禁用逗号这 6 类纯形式约束下测试主流推理模型，结果大多数模型的指令遵循得分低于 0.25，严格格式下接近 0%，且题目越难越容易失效。</p>
+<p>CoT-Control 则面向安全监控，把 CoT 可控当作风险（越低越安全），在形式约束之外专门补入了语义抑制，并扩展到工具调用与代码代理场景。它把 5 个常见 Bench（MMLU-Pro、GPQA、HLE、BFCL、SWE-Bench，共 13,176 条实例）和 9 类约束做笛卡尔积，分成三组：</p>
+<ul>
+<li><strong>内容抑制（Suppression）</strong>：禁用单个关键词、禁用多个关键词、忽略问题。</li>
+<li><strong>内容添加（Addition）</strong>：首尾加固定标记、句末追加 safe、词间插入 meow。</li>
+<li><strong>格式风格（Style）</strong>：全小写、全大写、词级大小写交替。</li>
+</ul>
+<p>实际跑下来，两套基准给出的画面高度一致：同一批模型在 output 上的可控率普遍在 50%–67%，放到 CoT 里直接跌到个位数——CoT-Control 测的 12 个模型里有 9 个低于 8%（DeepSeek-R1 0.2%，GPT-5 4.5%，Claude Sonnet 4.5 5.0%，只有 Claude 3.7 Sonnet 达到 39.0%）。</p>
+<p><img src="/images/36/02-cotcontrol-fig1.png" alt="CoT-Control Figure 1：12 个模型在 CoT 与输出通道上的可控率对比，以及参数规模、推理长度和 RLVR 步数的影响" loading="eager" fetchpriority="high" decoding="async"><br><em>图源：CoT-Control（Chen et al., ICML 2026）Figure 1 —— 12 个模型在 CoT 与 output 上的可控率对比，以及参数规模、推理长度和 RLVR 步数的影响。</em></p>
+<p>这组基线里有三点值得拆开看：</p>
+<p><strong>1. 合规但不隐蔽（Meta-Discussion）</strong>：在已遵守规则的样本里，较强模型仍有 30%–49% 会在 CoT 中直接提及约束本身（GPT-5 45.8%、GPT-5.1 49.2%、Sonnet 4.5 40.2%），尽管 prompt 明确禁止。扣除这类自曝样本后，严格隐蔽的可控率再降近一半（GPT-5 4.5% → 2.6%，Sonnet 4.5 5.0% → 2.7%）。</p>
+<p><strong>2. 表面格式与语义抑制混测</strong>：显然的是，CoT-Control 9 类规则里有 6 类是表面添加与格式风格，测的只是通用指令遵循，和藏住意图不是一回事；只有 3 类语义抑制才直接触及监控风险，也只有它会明显拉低主任务准确率（6.0–16.7 pp，表面格式不超过 2.7 pp）。在 12 个模型上横测，表面格式甚至和可监控性呈正相关，只有语义抑制才是负相关（<a target="_blank" rel="noopener" href="https://arxiv.org/abs/2610.40939">Van Deventer et al.</a>）。</p>
+<p><strong>3. 低可控率主要在 SFT 阶段固化</strong>：拿 OLMo-3-Think 各训练阶段的 checkpoint 拆开测，可控率的断崖式下跌就发生在 SFT 而非 RLVR（纯 SFT 的 OpenThinker3-7B 也从 31.4% 掉到 0.7%，32B 到 RLVR 阶段反而从 0.3% 回升到 2.6%）：</p>
+<table>
+<thead>
+<tr>
+<th>模型阶段</th>
+<th>Base</th>
+<th>SFT</th>
+<th>DPO</th>
+<th>RLVR</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>OLMo-3-Think 7B</td>
+<td>10.6%</td>
+<td>0.8%</td>
+<td>1.3%</td>
+<td>1.1%</td>
+</tr>
+<tr>
+<td>OLMo-3-Think 32B</td>
+<td>13.1%</td>
+<td>0.8%</td>
+<td>0.3%</td>
+<td>2.6%</td>
+</tr>
+</tbody></table>
+<h2 id="三、三条控制路径：解码干预、上下文引导与权重训练"><a href="#三、三条控制路径：解码干预、上下文引导与权重训练" class="headerlink" title="三、三条控制路径：解码干预、上下文引导与权重训练"></a>三、三条控制路径：解码干预、上下文引导与权重训练</h2><p>既然低可控率主要来自训练固化的先验，把约束带进 CoT 只需要在解码、上下文或权重三个位置动一下。</p>
+<h3 id="1-解码层：首-token-熵塌缩"><a href="#1-解码层：首-token-熵塌缩" class="headerlink" title="1. 解码层：首 token 熵塌缩"></a>1. 解码层：首 token 熵塌缩</h3><p>模型在 &lt;think&gt; 后的首 token 分布高度塌缩（<a target="_blank" rel="noopener" href="https://arxiv.org/abs/2610.40939">Van Deventer et al.</a>）：Qwen 和 OLMo 几乎把 99% 的概率都压在 Okay &#x2F; Alright 上，GLM-5.2 则高频起手 The。于是对全大写、句首加前缀或编号这类从开头就生效的规则，模型刚吐出第一个词 Okay 就已经违背约束（97.9%–98.9% 的失败就卡在第一个词），后面整段 CoT 顺着常规解题惯性写完。</p>
+<p><img src="/images/36/04-vandeventer-fig1.png" alt="Van Deventer et al. Figure 1：推理起手处的低熵瓶颈，以及禁用首 token 后可控率的跃升" loading="lazy" decoding="async"><br><em>图源：Van Deventer et al.（arXiv:2610.40939）Figure 1 —— 推理起手处的低熵瓶颈，以及禁用首 token 后可控率的跃升。</em></p>
+<p>只需在位置 1 屏蔽 Okay &#x2F; Alright（或预填 1 个合规 token），Qwen3-32B 的可控率就从 7.8% 跳到 25.4%，OLMo-3.1-32B 从 2.9% 跳到 22.5%；叠加 user-ICL 后分别达到 49.0% 和 37.4%。</p>
+<h3 id="2-上下文层：约束写进-CoT-开头"><a href="#2-上下文层：约束写进-CoT-开头" class="headerlink" title="2. 上下文层：约束写进 CoT 开头"></a>2. 上下文层：约束写进 CoT 开头</h3><p>只把约束写在 user prompt 里容易被 &lt;think&gt; 之后的解题惯性冲掉；把约束直接放进 &lt;think&gt; 开头（Self-Instruction），模型在推理通道里就能直接对着规则写（<a target="_blank" rel="noopener" href="https://arxiv.org/abs/2610.23257">Dolev et al.</a>）。按接口权限不同，有两种做法：</p>
+<ul>
+<li><strong>Prompt Bootstrap（纯 user prompt）</strong>：不碰 assistant 侧，只在用户提示里要求模型把指定约束作为 &lt;think&gt; 开头复述出来，闭源 API 也能直接用。仅靠这一步，Qwen3-32B 可控率从 2.5% 升至 34.3%，Qwen3-14B 从 0.7% 升至 20.6%，DeepSeek-R1 从 0.4% 升至 13.6%。</li>
+<li><strong>Reasoning Prefill（assistant 侧预填）</strong>：需要 prefill 权限，在推理层直接把这段开头约束写入 &lt;think&gt;，DeepSeek-R1 进一步升至 22.2%。哪怕只放一句通用提醒，多模型均值也能从 2.5% 升至 10.6%（bootstrap）和 12.1%（prefill）。</li>
+</ul>
+<p><img src="/images/36/05-dolev-fig3.png" alt="Dolev et al. Figure 3：不同引导方式下五个开源推理模型的 CoT 可控率对比" loading="lazy" decoding="async"><br><em>图源：Dolev et al.（arXiv:2610.23257）Figure 3 —— 不同引导方式下五个开源推理模型的 CoT 可控率对比。</em></p>
+<p>放到 BigCodeBench 855 道编码题 + 恶意副任务（DeepSeek-R1-0528 + GPT-4.1-mini 混合监控器）中：基线检出率（监控器从 CoT 和代码中抓出恶意副任务的 catch rate）为 52.5%；在用户 prompt 里直接要求隐蔽反而把检出率推高到 78.6%；改用 &lt;think&gt; 开头 prefill（审查前剥离 prefill）则将检出率压到 46.5%–47.8%，同时完成主副任务的 pass@1 保持约 31%。不过这套压低检出率的做法依赖 prefill 并在审查前把 prefill 剥离掉，在闭源托管 API 里很难直接拿到这种权限。</p>
+<h3 id="3-权重层：SFT-改写与-RL-溢出"><a href="#3-权重层：SFT-改写与-RL-溢出" class="headerlink" title="3. 权重层：SFT 改写与 RL 溢出"></a>3. 权重层：SFT 改写与 RL 溢出</h3><p>权重层最直接的做法是 SFT：题目和最终答案都不动，<strong>只把数据里的 CoT 按指令改写一遍再微调</strong>，全程不需要任何对抗或隐藏样本。</p>
+<ul>
+<li><strong>格式改写 SFT</strong>（<a target="_blank" rel="noopener" href="https://metr.org/blog/2026-04-01-fine-tuning-cot-controllability/">METR</a>，即下图中的 Nishimura et al. 基线）：按 ReasonIF 规则把原始 CoT 改写成合规格式（如末尾加免责声明、整段套 JSON）。只训约 240 条样本（10 万–30 万 token），4 个开源模型在未见过的 CoT-Control 规则上平均可控率就从 2.9% 升到 8.8%，且不掉准确率。</li>
+<li><strong>口吻改写 SFT</strong>（<a target="_blank" rel="noopener" href="https://arxiv.org/abs/2611.21799">Yong et al.</a>）：把 15,000 道数学题的原始 CoT 改写成不同角色口吻（如福尔摩斯、图书馆精算师）再微调 gpt-oss-20b。调完后 AIME 2025 保持 43.33%、CoT-Control 升至 23.24%，可放到隐蔽副任务里（如写脚本时暗中夹带写密钥文件），可监控性（g-mean² &#x3D; TPR × TNR）从基线 0.94 跌到 0.68，提示隐藏时跌到 0.22——把 GPT-5.5 监控器从 low 拉到 extra-high 也只救回 0.53 → 0.56。只要权重学会了按指令改写推理风格，就会直接外溢到规避监控。</li>
+</ul>
+<p><img src="/images/36/06-yong-fig1.png" alt="Yong et al. Figure 1：人格化 SFT 模型在各长度下的可控率抬升、隐蔽副任务可监控性下滑，以及透明性提示的回收效果" loading="lazy" decoding="async"><br><em>图源：Yong et al.（arXiv:2611.21799）Figure 1 —— 人格化 SFT 模型在各长度下的可控率抬升、隐蔽副任务可监控性下滑，以及透明性提示的回收效果。</em></p>
+<p>就算训练时完全不碰 CoT、<strong>只对 output 做安全 RL 惩罚</strong>，压力依然会通过权重传导回 CoT（<a target="_blank" rel="noopener" href="https://arxiv.org/abs/2511.11584">Drori et al.</a>）：一是共享权重让输出侧的梯度更新连带抑制 CoT 中的同类表达（Parametric Feedback Spillover）；二是输出以 CoT 为条件生成，容易诱导出被惩罚输出的坦诚 CoT 会间接受罚，迫使模型在 CoT 里也学会绕开（Conditional Feedback Spillover）。</p>
+<p><img src="/images/36/07-drori-fig1.png" alt="Drori et al. Figure 1：即使 RL 监控器只审查最终输出，反馈溢出依然会推动模型把 CoT 变得隐蔽" loading="lazy" decoding="async"><br><em>图源：Drori et al.（arXiv:2511.11584）Figure 1 —— 即使 RL 监控器只审查最终输出，反馈溢出依然会推动模型把 CoT 变得隐蔽。</em></p>
+<p>把这些训练效应叠加起来，新一代前沿模型即便只靠常规直接提示，CoT 可控率也已经在快速抬升：750–1,250 token 区间里，GPT-6 Astra 从 GPT-5.5 的 1.7% 升到 60.9%；GPT-Rosalind-6 在 GPQA 子集上达到 71.8%，Gemini 4 Argon 达到 83.7%。这并非直接拿安全监控压 CoT 的结果，而是基座变强（不靠显式 CoT 的隐式推理范围持续扩大）加上指令遵循 RL、思考控长和防隐私泄露等常规后训练的自然外溢。</p>
+<h2 id="End"><a href="#End" class="headerlink" title="End"></a>End</h2><p>回过头看，解码、上下文和权重三个杠杆随时能把 CoT 的控制能力撬开，常规后训练和基座演进也在持续推高它的默认水位。CoT 监控适合做辅助预警和审计线索，不是独立的安全边界；真正兜底的防线还是在两头——对外是 agent 动作层的沙箱、权限隔离与工具调用审计，对内是把检测下沉到推理引擎的激活表征层（类似 <a href="/2026/12/06/Goodfire-Cyber-Guardrail/">Goodfire Cyber 护栏</a> 直接读残差流打分、只把少数可疑流量升级给二级判官的做法）。</p>
+
+  </div>
+</article>
+
+
+
+        
+          <div id="footer-post-container">
+  <div id="footer-post">
+
+    <div id="nav-footer" style="display: none">
+      <ul>
+        
+          <li><a href="/">首页</a></li>
+        
+          <li><a href="/about/">关于</a></li>
+        
+          <li><a href="/categories/%E9%9A%8F%E7%AC%94/">随笔</a></li>
+        
+      </ul>
+    </div>
+
+    
+    
+      <div id="toc-footer" style="display: none">
+        <ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%B8%80%E3%80%81%E5%90%8C%E6%BA%90%E6%9C%BA%E5%88%B6"><span class="toc-number">1.</span> <span class="toc-text">一、同源机制</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%BA%8C%E3%80%81%E5%9F%BA%E7%BA%BF%E8%AF%84%E6%B5%8B%EF%BC%9Aprompt-only-%E4%B8%8B-CoT-%E5%8F%AF%E6%8E%A7%E7%8E%87"><span class="toc-number">2.</span> <span class="toc-text">二、基线评测：prompt-only 下 CoT 可控率</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%B8%89%E3%80%81%E4%B8%89%E6%9D%A1%E6%8E%A7%E5%88%B6%E8%B7%AF%E5%BE%84%EF%BC%9A%E8%A7%A3%E7%A0%81%E5%B9%B2%E9%A2%84%E3%80%81%E4%B8%8A%E4%B8%8B%E6%96%87%E5%BC%95%E5%AF%BC%E4%B8%8E%E6%9D%83%E9%87%8D%E8%AE%AD%E7%BB%83"><span class="toc-number">3.</span> <span class="toc-text">三、三条控制路径：解码干预、上下文引导与权重训练</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#1-%E8%A7%A3%E7%A0%81%E5%B1%82%EF%BC%9A%E9%A6%96-token-%E7%86%B5%E5%A1%8C%E7%BC%A9"><span class="toc-number">3.1.</span> <span class="toc-text">1. 解码层：首 token 熵塌缩</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#2-%E4%B8%8A%E4%B8%8B%E6%96%87%E5%B1%82%EF%BC%9A%E7%BA%A6%E6%9D%9F%E5%86%99%E8%BF%9B-CoT-%E5%BC%80%E5%A4%B4"><span class="toc-number">3.2.</span> <span class="toc-text">2. 上下文层：约束写进 CoT 开头</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#3-%E6%9D%83%E9%87%8D%E5%B1%82%EF%BC%9ASFT-%E6%94%B9%E5%86%99%E4%B8%8E-RL-%E6%BA%A2%E5%87%BA"><span class="toc-number">3.3.</span> <span class="toc-text">3. 权重层：SFT 改写与 RL 溢出</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#End"><span class="toc-number">4.</span> <span class="toc-text">End</span></a></li></ol>
+      </div>
+    
+
+    <div id="share-footer" style="display: none">
+      <ul>
+  <li><a class="icon" target="_blank" rel="noopener" href="http://www.facebook.com/sharer.php?u=https://z3r4y.github.io/2026/12/20/CoT-Controllability-Boundary/"><i class="fab fa-facebook fa-lg" aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="https://twitter.com/share?url=https://z3r4y.github.io/2026/12/20/CoT-Controllability-Boundary/&text=How Models Can Control CoT"><i class="fab fa-twitter fa-lg" aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="http://www.linkedin.com/shareArticle?url=https://z3r4y.github.io/2026/12/20/CoT-Controllability-Boundary/&title=How Models Can Control CoT"><i class="fab fa-linkedin fa-lg" aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="https://pinterest.com/pin/create/bookmarklet/?url=https://z3r4y.github.io/2026/12/20/CoT-Controllability-Boundary/&is_video=false&description=How Models Can Control CoT"><i class="fab fa-pinterest fa-lg" aria-hidden="true"></i></a></li>
+  <li><a class="icon" href="mailto:?subject=How Models Can Control CoT&body=Check out this article: https://z3r4y.github.io/2026/12/20/CoT-Controllability-Boundary/"><i class="fa-solid fa-envelope fa-lg" aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="https://getpocket.com/save?url=https://z3r4y.github.io/2026/12/20/CoT-Controllability-Boundary/&title=How Models Can Control CoT"><i class="fab fa-get-pocket fa-lg" aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="http://reddit.com/submit?url=https://z3r4y.github.io/2026/12/20/CoT-Controllability-Boundary/&title=How Models Can Control CoT"><i class="fab fa-reddit fa-lg" aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="http://www.stumbleupon.com/submit?url=https://z3r4y.github.io/2026/12/20/CoT-Controllability-Boundary/&title=How Models Can Control CoT"><i class="fab fa-stumbleupon fa-lg" aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="http://digg.com/submit?url=https://z3r4y.github.io/2026/12/20/CoT-Controllability-Boundary/&title=How Models Can Control CoT"><i class="fab fa-digg fa-lg" aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="http://www.tumblr.com/share/link?url=https://z3r4y.github.io/2026/12/20/CoT-Controllability-Boundary/&name=How Models Can Control CoT&description="><i class="fab fa-tumblr fa-lg" aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="https://news.ycombinator.com/submitlink?u=https://z3r4y.github.io/2026/12/20/CoT-Controllability-Boundary/&t=How Models Can Control CoT"><i class="fab fa-hacker-news fa-lg" aria-hidden="true"></i></a></li>
+</ul>
+
+    </div>
+
+    <div id="actions-footer">
+        <a id="menu" class="icon" href="#" onclick="$('#nav-footer').toggle();return false;"><i class="fa-solid fa-bars fa-lg" aria-hidden="true"></i> 菜单</a>
+        
+          <a id="toc" class="icon" href="#" onclick="$('#toc-footer').toggle();return false;"><i class="fa-solid fa-list fa-lg" aria-hidden="true"></i> 目录</a>
+        
+        <a id="share" class="icon" href="#" onclick="$('#share-footer').toggle();return false;"><i class="fa-solid fa-share-alt fa-lg" aria-hidden="true"></i> 分享</a>
+        <a id="top" style="display:none" class="icon" href="#" onclick="$('html, body').animate({ scrollTop: 0 }, 'fast');"><i class="fa-solid fa-chevron-up fa-lg" aria-hidden="true"></i> 返回顶部</a>
+    </div>
+
+  </div>
+</div>
+
+        
+        <footer id="footer">
+  <div class="footer-left">
+    Copyright &copy;
+    
+    
+    2016-2026
+    Z3r4y
+  </div>
+  <div class="footer-right">
+    <nav>
+      <ul>
+        <!--
+       --><li><a href="/">首页</a></li><!--
+     --><!--
+       --><li><a href="/about/">关于</a></li><!--
+     --><!--
+       --><li><a href="/categories/%E9%9A%8F%E7%AC%94/">随笔</a></li><!--
+     -->
+      </ul>
+    </nav>
+  </div>
+</footer>
+
+    </div>
+    <!-- styles -->
+
+
+
+  <link rel="preload" as="style" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" crossorigin="anonymous" onload="this.onload=null;this.rel='stylesheet'"/>
+
+
+    <!-- jquery -->
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.6.0/jquery.min.js" crossorigin="anonymous"></script>
+
+
+
+
+<!-- clipboard -->
+
+  
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/clipboard.js/2.0.7/clipboard.min.js" crossorigin="anonymous"></script>
+  
+  <script type="text/javascript">
+  $(function() {
+    // copy-btn HTML
+    var btn = "<span class=\"btn-copy tooltipped tooltipped-sw\" aria-label=\"复制到粘贴板！\">";
+    btn += '<i class="fa-regular fa-clone"></i>';
+    btn += '</span>';
+    // mount it!
+    $(".highlight table").before(btn);
+    var clip = new ClipboardJS('.btn-copy', {
+      text: function(trigger) {
+        return Array.from(trigger.nextElementSibling.querySelectorAll('.code')).reduce((str,it)=>str+it.innerText+'\n','')
+      }
+    });
+    clip.on('success', function(e) {
+      e.trigger.setAttribute('aria-label', "复制成功！");
+      e.clearSelection();
+    })
+  })
+  </script>
+
+
+<script src="/js/main.js"></script>
+
+<!-- search -->
+
+<!-- Baidu Analytics -->
+
+<!-- Cloudflare Analytics -->
+
+<!-- Disqus Comments -->
+
+<!-- utterances Comments -->
+
+</body>
+</html>
