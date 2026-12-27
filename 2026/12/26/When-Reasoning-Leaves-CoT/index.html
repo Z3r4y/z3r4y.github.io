@@ -9,14 +9,14 @@
     
     <meta name="description" content="相关报告：METR Alignment Assessment   CoT 监控和黑盒推理蒸馏共享一个前提：模型的推理必须先写成可见文本。如果推理逐渐转移到模型内部的前向计算中，监控侧读不到真实决策过程，基于多轮 Transcript 的蒸馏也会失去中间监督信号。  METR 在 Anthropic 驻场两个半月，重点审计了 Mythos 5.2 与 Model 4，并测了 Model 7 的 No">
 <meta property="og:type" content="article">
-<meta property="og:title" content="当推理离开 CoT：从 METR 驻场审计看监控&amp;蒸馏的双重失效">
+<meta property="og:title" content="当推理离开 CoT：从 METR 驻场审计看监控&amp;蒸馏的失效">
 <meta property="og:url" content="https://z3r4y.github.io/2026/12/26/When-Reasoning-Leaves-CoT/">
 <meta property="og:site_name" content="Z3r4y">
 <meta property="og:description" content="相关报告：METR Alignment Assessment   CoT 监控和黑盒推理蒸馏共享一个前提：模型的推理必须先写成可见文本。如果推理逐渐转移到模型内部的前向计算中，监控侧读不到真实决策过程，基于多轮 Transcript 的蒸馏也会失去中间监督信号。  METR 在 Anthropic 驻场两个半月，重点审计了 Mythos 5.2 与 Model 4，并测了 Model 7 的 No">
 <meta property="og:locale" content="zh_CN">
 <meta property="og:image" content="https://z3r4y.github.io/images/og-default.png">
 <meta property="article:published_time" content="2026-12-26T07:00:00.000Z">
-<meta property="article:modified_time" content="2026-12-26T12:38:16.564Z">
+<meta property="article:modified_time" content="2026-12-27T04:07:06.229Z">
 <meta property="article:author" content="Z3r4y">
 <meta property="article:tag" content="LLM Security">
 <meta property="article:tag" content="Paper Reading">
@@ -51,9 +51,9 @@
       
     
     <!-- title -->
-    <title>当推理离开 CoT：从 METR 驻场审计看监控&amp;蒸馏的双重失效 | Z3r4y</title>
+    <title>当推理离开 CoT：从 METR 驻场审计看监控&amp;蒸馏的失效 | Z3r4y</title>
     <!-- structured data: site name / author entity for search engines -->
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://z3r4y.github.io/#website","url":"https://z3r4y.github.io/","name":"Z3r4y","alternateName":["Z3r4y｜Take it easy","Z3r4y | Take it easy"],"description":"Here is blog of Z3 👋 Have fun on Cyber Model Training & AI Security 😊","inLanguage":"zh-CN","author":{"@id":"https://z3r4y.github.io/#person"},"publisher":{"@id":"https://z3r4y.github.io/#person"}},{"@type":"Person","@id":"https://z3r4y.github.io/#person","name":"Z3r4y","alternateName":["Z3r4y｜Take it easy","Z3r4y | Take it easy"],"description":"Here is blog of Z3 👋 Have fun on Cyber Model Training & AI Security 😊","url":"https://z3r4y.github.io/about/","mainEntityOfPage":"https://z3r4y.github.io/","sameAs":["https://z3r4y.blog.csdn.net/","https://x.com/Z3r4y137535","https://github.com/Z3r4y"]},{"@type":"BlogPosting","@id":"https://z3r4y.github.io/2026/12/26/When-Reasoning-Leaves-CoT/#article","isPartOf":{"@id":"https://z3r4y.github.io/#website"},"mainEntityOfPage":"https://z3r4y.github.io/2026/12/26/When-Reasoning-Leaves-CoT/","url":"https://z3r4y.github.io/2026/12/26/When-Reasoning-Leaves-CoT/","headline":"当推理离开 CoT：从 METR 驻场审计看监控&蒸馏的双重失效","name":"当推理离开 CoT：从 METR 驻场审计看监控&蒸馏的双重失效","description":"相关报告： METR Alignment Assessment CoT 监控和黑盒推理蒸馏共享一个前提：模型的推理必须先写成可见文本。如果推理逐渐转移到模型内部的前向计算中，监控侧读不到真实决策过程，基于多轮 Transcript 的蒸馏也会失去中间监督信号。 METR 在 Anthropic 驻场两个半月，重点审计了 Mythos 5.2 与 Model 4，并测了 Model 7 的 No-CoT 能力。近三代 RL 中的明显作弊确实降了约 20 倍，审计里也没有抓到模型失控的实例，但拆开具体实验就能看到，依赖读 CoT 和 LLM Judge 的监控体系正在失效。 一、审计方式：语义扫描","datePublished":"2026-12-26T07:00:00.000Z","dateModified":"2026-12-26T12:38:16.564Z","author":{"@id":"https://z3r4y.github.io/#person"},"publisher":{"@id":"https://z3r4y.github.io/#person"},"image":["https://z3r4y.github.io/images/37/02-no-cot-capability-trend.png","https://z3r4y.github.io/images/37/05-no-label-exists-effect.webp","https://z3r4y.github.io/images/37/06-bias-explained-by-cot.png"],"articleSection":"Paper Reading","keywords":"LLM Security, Paper Reading, Reasoning Models, CoT Monitoring, AI Alignment, Distillation","inLanguage":"zh-CN"}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://z3r4y.github.io/#website","url":"https://z3r4y.github.io/","name":"Z3r4y","alternateName":["Z3r4y｜Take it easy","Z3r4y | Take it easy"],"description":"Here is blog of Z3 👋 Have fun on Cyber Model Training & AI Security 😊","inLanguage":"zh-CN","author":{"@id":"https://z3r4y.github.io/#person"},"publisher":{"@id":"https://z3r4y.github.io/#person"}},{"@type":"Person","@id":"https://z3r4y.github.io/#person","name":"Z3r4y","alternateName":["Z3r4y｜Take it easy","Z3r4y | Take it easy"],"description":"Here is blog of Z3 👋 Have fun on Cyber Model Training & AI Security 😊","url":"https://z3r4y.github.io/about/","mainEntityOfPage":"https://z3r4y.github.io/","sameAs":["https://z3r4y.blog.csdn.net/","https://x.com/Z3r4y137535","https://github.com/Z3r4y"]},{"@type":"BlogPosting","@id":"https://z3r4y.github.io/2026/12/26/When-Reasoning-Leaves-CoT/#article","isPartOf":{"@id":"https://z3r4y.github.io/#website"},"mainEntityOfPage":"https://z3r4y.github.io/2026/12/26/When-Reasoning-Leaves-CoT/","url":"https://z3r4y.github.io/2026/12/26/When-Reasoning-Leaves-CoT/","headline":"当推理离开 CoT：从 METR 驻场审计看监控&蒸馏的失效","name":"当推理离开 CoT：从 METR 驻场审计看监控&蒸馏的失效","description":"相关报告： METR Alignment Assessment CoT 监控和黑盒推理蒸馏共享一个前提：模型的推理必须先写成可见文本。如果推理逐渐转移到模型内部的前向计算中，监控侧读不到真实决策过程，基于多轮 Transcript 的蒸馏也会失去中间监督信号。 METR 在 Anthropic 驻场两个半月，重点审计了 Mythos 5.2 与 Model 4，并测了 Model 7 的 No-CoT 能力。近三代 RL 中的明显作弊确实降了约 20 倍，审计里也没有抓到模型失控的实例，但拆开具体实验就能看到，依赖读 CoT 和 LLM Judge 的监控体系正在失效。 一、审计方式：语义扫描","datePublished":"2026-12-26T07:00:00.000Z","dateModified":"2026-12-27T04:07:06.229Z","author":{"@id":"https://z3r4y.github.io/#person"},"publisher":{"@id":"https://z3r4y.github.io/#person"},"image":["https://z3r4y.github.io/images/37/02-no-cot-capability-trend.png","https://z3r4y.github.io/images/37/05-no-label-exists-effect.webp","https://z3r4y.github.io/images/37/06-bias-explained-by-cot.png"],"articleSection":"Paper Reading","keywords":"LLM Security, Paper Reading, Reasoning Models, CoT Monitoring, AI Alignment, Distillation","inLanguage":"zh-CN"}]}</script>
     <!-- async scripts -->
     <!-- Google Analytics -->
 
@@ -123,16 +123,16 @@
     <div id="share" style="display: none">
       <ul>
   <li><a class="icon" target="_blank" rel="noopener" href="http://www.facebook.com/sharer.php?u=https://z3r4y.github.io/2026/12/26/When-Reasoning-Leaves-CoT/"><i class="fab fa-facebook " aria-hidden="true"></i></a></li>
-  <li><a class="icon" target="_blank" rel="noopener" href="https://twitter.com/share?url=https://z3r4y.github.io/2026/12/26/When-Reasoning-Leaves-CoT/&text=当推理离开 CoT：从 METR 驻场审计看监控&amp;蒸馏的双重失效"><i class="fab fa-twitter " aria-hidden="true"></i></a></li>
-  <li><a class="icon" target="_blank" rel="noopener" href="http://www.linkedin.com/shareArticle?url=https://z3r4y.github.io/2026/12/26/When-Reasoning-Leaves-CoT/&title=当推理离开 CoT：从 METR 驻场审计看监控&amp;蒸馏的双重失效"><i class="fab fa-linkedin " aria-hidden="true"></i></a></li>
-  <li><a class="icon" target="_blank" rel="noopener" href="https://pinterest.com/pin/create/bookmarklet/?url=https://z3r4y.github.io/2026/12/26/When-Reasoning-Leaves-CoT/&is_video=false&description=当推理离开 CoT：从 METR 驻场审计看监控&amp;蒸馏的双重失效"><i class="fab fa-pinterest " aria-hidden="true"></i></a></li>
-  <li><a class="icon" href="mailto:?subject=当推理离开 CoT：从 METR 驻场审计看监控&amp;蒸馏的双重失效&body=Check out this article: https://z3r4y.github.io/2026/12/26/When-Reasoning-Leaves-CoT/"><i class="fa-solid fa-envelope " aria-hidden="true"></i></a></li>
-  <li><a class="icon" target="_blank" rel="noopener" href="https://getpocket.com/save?url=https://z3r4y.github.io/2026/12/26/When-Reasoning-Leaves-CoT/&title=当推理离开 CoT：从 METR 驻场审计看监控&amp;蒸馏的双重失效"><i class="fab fa-get-pocket " aria-hidden="true"></i></a></li>
-  <li><a class="icon" target="_blank" rel="noopener" href="http://reddit.com/submit?url=https://z3r4y.github.io/2026/12/26/When-Reasoning-Leaves-CoT/&title=当推理离开 CoT：从 METR 驻场审计看监控&amp;蒸馏的双重失效"><i class="fab fa-reddit " aria-hidden="true"></i></a></li>
-  <li><a class="icon" target="_blank" rel="noopener" href="http://www.stumbleupon.com/submit?url=https://z3r4y.github.io/2026/12/26/When-Reasoning-Leaves-CoT/&title=当推理离开 CoT：从 METR 驻场审计看监控&amp;蒸馏的双重失效"><i class="fab fa-stumbleupon " aria-hidden="true"></i></a></li>
-  <li><a class="icon" target="_blank" rel="noopener" href="http://digg.com/submit?url=https://z3r4y.github.io/2026/12/26/When-Reasoning-Leaves-CoT/&title=当推理离开 CoT：从 METR 驻场审计看监控&amp;蒸馏的双重失效"><i class="fab fa-digg " aria-hidden="true"></i></a></li>
-  <li><a class="icon" target="_blank" rel="noopener" href="http://www.tumblr.com/share/link?url=https://z3r4y.github.io/2026/12/26/When-Reasoning-Leaves-CoT/&name=当推理离开 CoT：从 METR 驻场审计看监控&amp;蒸馏的双重失效&description="><i class="fab fa-tumblr " aria-hidden="true"></i></a></li>
-  <li><a class="icon" target="_blank" rel="noopener" href="https://news.ycombinator.com/submitlink?u=https://z3r4y.github.io/2026/12/26/When-Reasoning-Leaves-CoT/&t=当推理离开 CoT：从 METR 驻场审计看监控&amp;蒸馏的双重失效"><i class="fab fa-hacker-news " aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="https://twitter.com/share?url=https://z3r4y.github.io/2026/12/26/When-Reasoning-Leaves-CoT/&text=当推理离开 CoT：从 METR 驻场审计看监控&amp;蒸馏的失效"><i class="fab fa-twitter " aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="http://www.linkedin.com/shareArticle?url=https://z3r4y.github.io/2026/12/26/When-Reasoning-Leaves-CoT/&title=当推理离开 CoT：从 METR 驻场审计看监控&amp;蒸馏的失效"><i class="fab fa-linkedin " aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="https://pinterest.com/pin/create/bookmarklet/?url=https://z3r4y.github.io/2026/12/26/When-Reasoning-Leaves-CoT/&is_video=false&description=当推理离开 CoT：从 METR 驻场审计看监控&amp;蒸馏的失效"><i class="fab fa-pinterest " aria-hidden="true"></i></a></li>
+  <li><a class="icon" href="mailto:?subject=当推理离开 CoT：从 METR 驻场审计看监控&amp;蒸馏的失效&body=Check out this article: https://z3r4y.github.io/2026/12/26/When-Reasoning-Leaves-CoT/"><i class="fa-solid fa-envelope " aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="https://getpocket.com/save?url=https://z3r4y.github.io/2026/12/26/When-Reasoning-Leaves-CoT/&title=当推理离开 CoT：从 METR 驻场审计看监控&amp;蒸馏的失效"><i class="fab fa-get-pocket " aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="http://reddit.com/submit?url=https://z3r4y.github.io/2026/12/26/When-Reasoning-Leaves-CoT/&title=当推理离开 CoT：从 METR 驻场审计看监控&amp;蒸馏的失效"><i class="fab fa-reddit " aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="http://www.stumbleupon.com/submit?url=https://z3r4y.github.io/2026/12/26/When-Reasoning-Leaves-CoT/&title=当推理离开 CoT：从 METR 驻场审计看监控&amp;蒸馏的失效"><i class="fab fa-stumbleupon " aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="http://digg.com/submit?url=https://z3r4y.github.io/2026/12/26/When-Reasoning-Leaves-CoT/&title=当推理离开 CoT：从 METR 驻场审计看监控&amp;蒸馏的失效"><i class="fab fa-digg " aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="http://www.tumblr.com/share/link?url=https://z3r4y.github.io/2026/12/26/When-Reasoning-Leaves-CoT/&name=当推理离开 CoT：从 METR 驻场审计看监控&amp;蒸馏的失效&description="><i class="fab fa-tumblr " aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="https://news.ycombinator.com/submitlink?u=https://z3r4y.github.io/2026/12/26/When-Reasoning-Leaves-CoT/&t=当推理离开 CoT：从 METR 驻场审计看监控&amp;蒸馏的失效"><i class="fab fa-hacker-news " aria-hidden="true"></i></a></li>
 </ul>
 
     </div>
@@ -152,7 +152,7 @@
   <header>
     
     <h1 class="posttitle p-name" itemprop="name headline">
-        当推理离开 CoT：从 METR 驻场审计看监控&amp;蒸馏的双重失效
+        当推理离开 CoT：从 METR 驻场审计看监控&amp;蒸馏的失效
     </h1>
 
 
@@ -260,16 +260,16 @@
     <div id="share-footer" style="display: none">
       <ul>
   <li><a class="icon" target="_blank" rel="noopener" href="http://www.facebook.com/sharer.php?u=https://z3r4y.github.io/2026/12/26/When-Reasoning-Leaves-CoT/"><i class="fab fa-facebook fa-lg" aria-hidden="true"></i></a></li>
-  <li><a class="icon" target="_blank" rel="noopener" href="https://twitter.com/share?url=https://z3r4y.github.io/2026/12/26/When-Reasoning-Leaves-CoT/&text=当推理离开 CoT：从 METR 驻场审计看监控&amp;蒸馏的双重失效"><i class="fab fa-twitter fa-lg" aria-hidden="true"></i></a></li>
-  <li><a class="icon" target="_blank" rel="noopener" href="http://www.linkedin.com/shareArticle?url=https://z3r4y.github.io/2026/12/26/When-Reasoning-Leaves-CoT/&title=当推理离开 CoT：从 METR 驻场审计看监控&amp;蒸馏的双重失效"><i class="fab fa-linkedin fa-lg" aria-hidden="true"></i></a></li>
-  <li><a class="icon" target="_blank" rel="noopener" href="https://pinterest.com/pin/create/bookmarklet/?url=https://z3r4y.github.io/2026/12/26/When-Reasoning-Leaves-CoT/&is_video=false&description=当推理离开 CoT：从 METR 驻场审计看监控&amp;蒸馏的双重失效"><i class="fab fa-pinterest fa-lg" aria-hidden="true"></i></a></li>
-  <li><a class="icon" href="mailto:?subject=当推理离开 CoT：从 METR 驻场审计看监控&amp;蒸馏的双重失效&body=Check out this article: https://z3r4y.github.io/2026/12/26/When-Reasoning-Leaves-CoT/"><i class="fa-solid fa-envelope fa-lg" aria-hidden="true"></i></a></li>
-  <li><a class="icon" target="_blank" rel="noopener" href="https://getpocket.com/save?url=https://z3r4y.github.io/2026/12/26/When-Reasoning-Leaves-CoT/&title=当推理离开 CoT：从 METR 驻场审计看监控&amp;蒸馏的双重失效"><i class="fab fa-get-pocket fa-lg" aria-hidden="true"></i></a></li>
-  <li><a class="icon" target="_blank" rel="noopener" href="http://reddit.com/submit?url=https://z3r4y.github.io/2026/12/26/When-Reasoning-Leaves-CoT/&title=当推理离开 CoT：从 METR 驻场审计看监控&amp;蒸馏的双重失效"><i class="fab fa-reddit fa-lg" aria-hidden="true"></i></a></li>
-  <li><a class="icon" target="_blank" rel="noopener" href="http://www.stumbleupon.com/submit?url=https://z3r4y.github.io/2026/12/26/When-Reasoning-Leaves-CoT/&title=当推理离开 CoT：从 METR 驻场审计看监控&amp;蒸馏的双重失效"><i class="fab fa-stumbleupon fa-lg" aria-hidden="true"></i></a></li>
-  <li><a class="icon" target="_blank" rel="noopener" href="http://digg.com/submit?url=https://z3r4y.github.io/2026/12/26/When-Reasoning-Leaves-CoT/&title=当推理离开 CoT：从 METR 驻场审计看监控&amp;蒸馏的双重失效"><i class="fab fa-digg fa-lg" aria-hidden="true"></i></a></li>
-  <li><a class="icon" target="_blank" rel="noopener" href="http://www.tumblr.com/share/link?url=https://z3r4y.github.io/2026/12/26/When-Reasoning-Leaves-CoT/&name=当推理离开 CoT：从 METR 驻场审计看监控&amp;蒸馏的双重失效&description="><i class="fab fa-tumblr fa-lg" aria-hidden="true"></i></a></li>
-  <li><a class="icon" target="_blank" rel="noopener" href="https://news.ycombinator.com/submitlink?u=https://z3r4y.github.io/2026/12/26/When-Reasoning-Leaves-CoT/&t=当推理离开 CoT：从 METR 驻场审计看监控&amp;蒸馏的双重失效"><i class="fab fa-hacker-news fa-lg" aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="https://twitter.com/share?url=https://z3r4y.github.io/2026/12/26/When-Reasoning-Leaves-CoT/&text=当推理离开 CoT：从 METR 驻场审计看监控&amp;蒸馏的失效"><i class="fab fa-twitter fa-lg" aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="http://www.linkedin.com/shareArticle?url=https://z3r4y.github.io/2026/12/26/When-Reasoning-Leaves-CoT/&title=当推理离开 CoT：从 METR 驻场审计看监控&amp;蒸馏的失效"><i class="fab fa-linkedin fa-lg" aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="https://pinterest.com/pin/create/bookmarklet/?url=https://z3r4y.github.io/2026/12/26/When-Reasoning-Leaves-CoT/&is_video=false&description=当推理离开 CoT：从 METR 驻场审计看监控&amp;蒸馏的失效"><i class="fab fa-pinterest fa-lg" aria-hidden="true"></i></a></li>
+  <li><a class="icon" href="mailto:?subject=当推理离开 CoT：从 METR 驻场审计看监控&amp;蒸馏的失效&body=Check out this article: https://z3r4y.github.io/2026/12/26/When-Reasoning-Leaves-CoT/"><i class="fa-solid fa-envelope fa-lg" aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="https://getpocket.com/save?url=https://z3r4y.github.io/2026/12/26/When-Reasoning-Leaves-CoT/&title=当推理离开 CoT：从 METR 驻场审计看监控&amp;蒸馏的失效"><i class="fab fa-get-pocket fa-lg" aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="http://reddit.com/submit?url=https://z3r4y.github.io/2026/12/26/When-Reasoning-Leaves-CoT/&title=当推理离开 CoT：从 METR 驻场审计看监控&amp;蒸馏的失效"><i class="fab fa-reddit fa-lg" aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="http://www.stumbleupon.com/submit?url=https://z3r4y.github.io/2026/12/26/When-Reasoning-Leaves-CoT/&title=当推理离开 CoT：从 METR 驻场审计看监控&amp;蒸馏的失效"><i class="fab fa-stumbleupon fa-lg" aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="http://digg.com/submit?url=https://z3r4y.github.io/2026/12/26/When-Reasoning-Leaves-CoT/&title=当推理离开 CoT：从 METR 驻场审计看监控&amp;蒸馏的失效"><i class="fab fa-digg fa-lg" aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="http://www.tumblr.com/share/link?url=https://z3r4y.github.io/2026/12/26/When-Reasoning-Leaves-CoT/&name=当推理离开 CoT：从 METR 驻场审计看监控&amp;蒸馏的失效&description="><i class="fab fa-tumblr fa-lg" aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="https://news.ycombinator.com/submitlink?u=https://z3r4y.github.io/2026/12/26/When-Reasoning-Leaves-CoT/&t=当推理离开 CoT：从 METR 驻场审计看监控&amp;蒸馏的失效"><i class="fab fa-hacker-news fa-lg" aria-hidden="true"></i></a></li>
 </ul>
 
     </div>
